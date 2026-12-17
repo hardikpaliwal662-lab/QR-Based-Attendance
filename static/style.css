@@ -1,0 +1,321 @@
+/* ========= RESET ========= */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body, html {
+    height: 120vh; /* full viewport height */
+     /* prevent scroll */
+    margin: 0;
+    padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  --primary: #9d41ff;
+  --secondary: #ff4b2b;
+  --bg: #b3a8fa;
+  --text: #222;
+  --accent: #fff;
+  --card-bg: rgba(255,255,255,0.7);
+  --shadow: rgba(0,0,0,0.1);
+}
+
+body.dark {
+  --primary: #6a11cb;
+  --secondary: #2575fc;
+  --bg: #111;
+  --text: #eee;
+  --accent: #222;
+  --card-bg: rgba(20,20,20,0.85);
+  --shadow: rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  perspective: 1200px;
+  transition: background 0.5s, color 0.5s;
+}
+
+/* ========= ANIMATED MULTI-LAYER BACKGROUND ========= */
+.bg-layer {
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(255,255,255,0.05), transparent 60%),
+    radial-gradient(circle at 75% 75%, rgba(255,255,255,0.05), transparent 60%);
+  filter: blur(80px);
+  animation: rotateLayers 60s linear infinite;
+  z-index: -1;
+  transform-origin: center;
+}
+
+.bg-layer.layer2 {
+  animation-duration: 100s;
+  filter: blur(100px) brightness(1.1);
+}
+
+@keyframes rotateLayers {
+  0% { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(360deg) scale(1.2); }
+}
+
+/* ========= HEADER ========= */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 4rem;
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  color: var(--accent);
+  box-shadow: 0 4px 20px var(--shadow);
+  border-radius: 0 0 0 0 / 0 0 0 0;
+  transition: all 0.5s;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: slideFromLeft 1s ease-out forwards;
+}
+
+header .theme-toggle {
+  font-size: 1.8rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+header .theme-toggle:hover {
+  transform: rotate(20deg) scale(1.2);
+}
+
+/* ========= HERO SECTION ========= */
+.hero {
+  position: relative;
+  height: 35vh;
+  background: linear-gradient(120deg, #6a11cb 0%, #2575fc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  color: #fff;
+  flex: 1;
+}
+
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 150%;
+  height: 150%;
+  top: -25%;
+  left: -25%;
+  background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.07) 0%, transparent 60%),
+              radial-gradient(circle at 70% 70%, rgba(255,255,255,0.07) 0%, transparent 60%);
+  filter: blur(60px);
+  animation: moveBlobs 25s infinite alternate ease-in-out;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
+  backdrop-filter: blur(6px);
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+  font-weight: 700;
+  text-shadow: 0 5px 20px rgba(0,0,0,0.35);
+  animation: fadeUp 1s ease forwards;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-top: 0.5rem;
+  animation: fadeUp 1.5s ease forwards;
+}
+
+@keyframes moveBlobs {
+  0% { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(360deg) scale(1.2); }
+}
+
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ========= PORTAL GRID ========= */
+.portal-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, auto));
+    gap: 4rem;
+    padding: 5rem 2rem;
+    grid:1;
+}
+
+.portal-card {
+   min-height: 400px; /* ensures each card is at least this tall */
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    border-radius: 25px;
+    padding: 4rem 8rem;
+    text-align: center;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.25);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgb(74, 9, 148);
+    transition: transform 0.6s cubic-bezier(.19,1,.22,1), box-shadow 0.6s;
+    overflow: hidden;
+    perspective: 1000px;
+    color:white;
+    text-shadow: 0 0 10px rgba(0,0,0,0.6);
+}
+
+.portal-card::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background: conic-gradient(from 0deg, rgba(106,17,203,0.2), rgba(37,117,252,0.2));
+    transform: rotate(0deg);
+    animation: cardSpin 20s linear infinite;
+    z-index: 0;
+}
+
+@keyframes cardSpin {
+    to { transform: rotate(360deg); }
+}
+
+.portal-card .icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #ddcded;
+    z-index: 1;
+    position: relative;
+    text-shadow: 0 0 15px rgba(106,17,203,0.5);
+    transition: transform 0.3s;
+}
+
+.portal-card h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    z-index: 1;
+    position: relative;
+}
+
+.portal-card p {
+    font-size: 1.2rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.portal-btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #e1eaf4;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    box-shadow: 0 8px 30px rgba(106,17,203,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    z-index: 1;
+}
+
+.portal-btn:hover {
+    transform: translateY(0px) scaleX(1.05) scaleY(1.05) ;
+    box-shadow: 0 12px 40px rgba(37,117,252,0.6);
+}
+
+/* 3D Tilt Effect on Hover */
+/* .portal-card:hover {
+    transform: rotateX(5deg) rotateY(5deg) translateZ(0px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+} */
+
+/* Floating Neon Highlights */
+.portal-card::after {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background: radial-gradient(circle, rgba(106,17,203,0.2), transparent 70%);
+    animation: floatGlow 8s ease-in-out infinite alternate;
+    z-index: 0;
+    
+}
+
+@keyframes floatGlow {
+    0% { transform: translate(0,0) rotate(0deg); }
+    50% { transform: translate(20px,-10px) rotate(45deg); }
+    100% { transform: translate(0,0) rotate(0deg); }
+}
+
+/* ========= FOOTER ========= */
+.footer {
+  padding: 3rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  border-top: 1px solid var(--shadow);
+}
+
+/* ========= SCROLL REVEAL ANIMATIONS ========= */
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 1s ease-out;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========= MEDIA QUERIES ========= */
+@media (max-width: 768px) {
+  .hero h2 { font-size: 2rem; }
+  .hero p { font-size: 1rem; }
+  .portal-section { gap: 2rem; padding: 3rem 1rem; }
+  .portal-card { padding: 2rem 1.5rem; }
+}
+@keyframes rippleEffect {
+  to {
+    transform: scale(4.9);
+    opacity: 0;
+  }
+}

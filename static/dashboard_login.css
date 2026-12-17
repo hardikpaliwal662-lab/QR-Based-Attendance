@@ -1,0 +1,231 @@
+/* ==============================
+   Student Dashboard Login - Horizontal Split
+   ============================== */
+
+:root {
+  --primary: #30446f;        /* Blue */
+  --primary-hover: #1e40af;  /* Darker Blue */
+  --accent: #36648c;         /* Teal */
+  --error: #dc2626;
+  --text: #1e293b;
+  --subtext: #475569;
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --radius: 14px;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  
+  --font: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --transition: 0.3s ease;
+  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font);
+  background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+  background: linear-gradient(120deg, #8b5cf6, #ec4899);
+  /* background: linear-gradient(140deg, #22c55e, #06b6d4); */
+  /* background: linear-gradient(135deg, #f1f5f9, #cbd5e1); */
+  background: linear-gradient(135deg, #a0bff0, #bff9f2);
+
+
+
+
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  color: var(--text);
+}
+
+.login-wrapper {
+  position: relative;
+  top:80px;
+  padding: 1rem;
+  width: 100%;
+  max-width: 1000px;
+  height:600px;
+}
+
+.login-card {
+  display: flex;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: fadeIn 0.8s ease forwards;
+}
+
+/* ===== Left Section (Illustration) ===== */
+.login-illustration {
+  flex: 1;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: #fff;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-illustration .icon-box {
+  font-size: 3rem;
+  background: rgba(255, 255, 255, 0.2);
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 1.5rem;
+}
+
+.login-illustration h2 {
+  font-size: 1.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.login-illustration .summary {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.features {
+  list-style: none;
+  font-size: 0.95rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color:rgb(195, 249, 255)
+}
+
+.features i {
+  color: rgb(195, 249, 255);
+  opacity: 0.9;
+}
+
+/* ===== Right Section (Form) ===== */
+.login-form {
+  flex: 1;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-form h1 {
+  font-size: 1.6rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+label {
+  font-size: 0.95rem;
+  color: var(--subtext);
+  margin-bottom: 0.3rem;
+  display: block;
+}
+
+input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid #cbd5e1;
+  outline: none;
+  background: #f9fafb;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background: #fff;
+}
+
+button {
+  padding: 0.9rem;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+
+button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+/* ===== Error ===== */
+.error {
+  margin-top: 1rem;
+  color: var(--error);
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: rgba(220, 38, 38, 0.1);
+  padding: 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  animation: shake 0.3s ease;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .login-card {
+    flex-direction: column;
+  }
+  
+  .login-illustration {
+    padding: 2rem;
+    text-align: center;
+    align-items: center;
+  }
+
+  .login-form {
+    padding: 2rem;
+  }
+}

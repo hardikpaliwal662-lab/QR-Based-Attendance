@@ -1,0 +1,235 @@
+* { 
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  width: 100%;
+  background: #4b1670; /* teacher color */
+}
+
+/* Container */
+.container {
+  display: flex;
+  flex-wrap: wrap; /* allows stacking on smaller screens */
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Left Section */
+.left {
+  flex: 0.45;
+  background: #4b1670; /* teacher color */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.left h1 {
+  font-size: 60px;
+  margin-bottom: 20px;
+}
+
+.left p {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+.left img {
+  max-width: 100%;
+  width: 400px;
+  height: auto;
+}
+
+/* Right Section */
+.img{
+  height:100px;
+}
+.right {
+  flex: 0.55;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  box-shadow: 0 0 25px rgba(0, 0, 0, .6);
+  border-top-left-radius: 120px;
+  border-bottom-left-radius: 120px;
+}
+
+.right h2 {
+  font-size: 40px;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #222;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.input-box {
+  width: 100%;
+  max-width: 400px;
+  height: 60px;
+  position: relative;
+  margin-bottom: 20px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, .3);
+  border-radius: 15px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 15px 50px 15px 20px;
+  border: none;
+  outline: none;
+  background: #f2f2f2;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #333;
+  height: 100%;
+}
+
+.input-box i {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+  font-size: 20px;
+}
+
+.btn {
+  width: 100%;
+  max-width: 350px;
+  padding: 15px;
+  background: #4b1670; /* teacher color */
+  border: none;
+  color: white;
+  font-size: 18px;
+  letter-spacing: 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #3a0e59; /* teacher hover color */
+}
+
+.signup {
+  font-size: 16px;
+  color: #333;
+  text-align: center;
+}
+
+.signup a {
+  color: #4b1670; /* teacher link color */
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.signup a:hover {
+  text-decoration: underline;
+}
+
+/* Password input */
+.password-input {
+  width: 100%;
+  padding: 15px 50px 15px 20px;
+  border: none;
+  outline: none;
+  background: #f2f2f2;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #333;
+  height: 100%;
+}
+
+/* Password visibility toggle icon */
+.toggle-password {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 1; /* Ensure visible */
+  z-index: 2; /* Ensure above input */
+  transition: color 0.2s;
+}
+
+.toggle-password:hover {
+  color: #4b1670; /* teacher color for hover */
+}
+
+/* MEDIA QUERIES */
+@media screen and (max-width: 1024px) {
+  .container {
+    flex-direction: column-reverse;
+  }
+
+  .left, .right {
+    flex: 1;
+    border-radius: 0;
+    padding: 30px;
+  }
+
+  .left h1 {
+    font-size: 50px;
+  }
+
+  .left p {
+    font-size: 16px;
+  }
+
+  .right h2 {
+    font-size: 32px;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .left h1 {
+    font-size: 36px;
+  }
+
+  .left p {
+    font-size: 14px;
+  }
+
+  .right h2 {
+    font-size: 28px;
+  }
+
+  .input-box {
+    max-width: 100%;
+    height: 50px;
+  }
+
+  .input-box input, .password-input {
+    font-size: 14px;
+    padding: 12px 45px 12px 15px;
+  }
+
+  .btn {
+    font-size: 16px;
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .left img {
+    width: 100%;
+    max-width: 300px;
+  }
+}
