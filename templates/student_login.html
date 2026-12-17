@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Student QR Login — QR Based Attendance{% endblock %}
+{% block main_class %}page-main--centered{% endblock %}
+
+{% block content %}
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div>
+        <span class="auth-kicker"><i class="fa-solid fa-qrcode"></i> QR Check-In</span>
+        <h1>Student Portal</h1>
+        <p>Sign in with your student credentials right after scanning your teacher's classroom QR code.</p>
+        <div class="auth-chips">
+          <span class="auth-chip"><i class="fa-solid fa-bolt"></i> Instant Check-In</span>
+          <span class="auth-chip"><i class="fa-solid fa-lock"></i> Verified Session</span>
+        </div>
+      </div>
+      <div class="auth-illustration-wrap">
+        <img
+          class="auth-illustration"
+          src="{{ url_for('static', filename='images/college students-pana.png') }}"
+          alt="Students illustration"
+        >
+      </div>
+    </aside>
+
+    <section class="auth-form-pane">
+      <div class="auth-form-head">
+        <h2>Mark Your Attendance</h2>
+        <p>Enter your Student ID and password to continue.</p>
+      </div>
+
+      {% if qr_validated and token_info %}
+        <div class="alert alert-success" style="margin-top: 0; margin-bottom: 1.1rem;">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>QR verified for <strong>{{ token_info.subject }}</strong> ({{ token_info.teacher_name }})! Sign in below to mark attendance.</span>
+        </div>
+      {% elif qr_validated %}
+        <div class="alert alert-success" style="margin-top: 0; margin-bottom: 1.1rem;">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>QR code verified! Enter your credentials below to mark attendance.</span>
+        </div>
+      {% elif is_qr_login %}
+        <div class="alert alert-info" style="margin-top: 0; margin-bottom: 1.1rem;">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Logging in via QR code. Please enter your credentials to mark attendance.</span>
+        </div>
+      {% else %}
+        <div class="alert alert-info" style="margin-top: 0; margin-bottom: 1.1rem; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <span><i class="fa-solid fa-camera"></i> Haven't scanned the classroom QR yet?</span>
+          <a href="{{ url_for('scan_qr') }}" class="btn btn-primary btn-sm">Open Scanner</a>
+        </div>
+      {% endif %}
+
+      <form method="POST" class="form-stack">
+        <div class="field">
+          <label class="field-label" for="student-id">Student ID</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-id-card input-icon"></i>
+            <input
+              class="input-control"
+              type="text"
+              id="student-id"
+              name="student-id"
+              placeholder="e.g. student101"
+              required
+              autocomplete="username"
+            >
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label class="field-label" for="password">Password</label>
+            <a href="{{ url_for('forgot_password', mode='request') }}" class="forgot-link">Forgot password?</a>
+          </div>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input
+              class="input-control password-input"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            >
+            <i class="toggle-password fa-solid fa-eye" title="Show or hide password"></i>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">
+          Continue to Attendance <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      {% if error %}
+        <div class="alert {% if 'QR' in error or 'expired' in error %}alert-warning{% else %}alert-error{% endif %}">
+          <i class="{% if 'QR' in error or 'expired' in error %}fa-solid fa-triangle-exclamation{% else %}fa-solid fa-circle-exclamation{% endif %}"></i>
+          <span>{{ error }}</span>
+        </div>
+      {% endif %}
+
+      <div class="auth-footer-note">
+        <span>Just checking your stats? <a href="{{ url_for('dashboard_login') }}">Open Dashboard</a></span>
+        <a href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left"></i> Home</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='show_password.js') }}"></script>
+{% endblock %}

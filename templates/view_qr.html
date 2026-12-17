@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Live Attendance QR — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .qr-layout {
+    max-width: 600px;
+    margin: 0 auto;
+    transition: max-width 0.25s ease;
+  }
+
+  .qr-layout.projector-mode {
+    max-width: 740px;
+  }
+
+  .qr-card {
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--glass-highlight);
+    padding: 2.1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .qr-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+  }
+
+  .qr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    text-align: left;
+  }
+
+  .qr-header h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .session-pills {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: #047857;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulseDot 1.6s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  .subject-switch-form {
+    display: flex;
+    gap: 0.55rem;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .subject-switch-input {
+    flex: 1 1 200px;
+    max-width: 280px;
+    padding: 0.55rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .subject-switch-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .qr-frame {
+    display: inline-flex;
+    padding: 1.15rem;
+    background: #ffffff;
+    border: 1.5px solid rgba(79, 70, 229, 0.18);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 42px -14px rgba(79, 70, 229, 0.22), 0 0 0 6px rgba(79, 70, 229, 0.05);
+    margin-bottom: 1.35rem;
+    position: relative;
+  }
+
+  .qr-frame::before,
+  .qr-frame::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: var(--primary);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .qr-frame::before {
+    top: -4px;
+    left: -4px;
+    border-width: 3px 0 0 3px;
+    border-top-left-radius: 10px;
+  }
+
+  .qr-frame::after {
+    bottom: -4px;
+    right: -4px;
+    border-width: 0 3px 3px 0;
+    border-bottom-right-radius: 10px;
+  }
+
+  .qr-frame img {
+    width: 280px;
+    height: 280px;
+    display: block;
+    border-radius: 8px;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+
+  .projector-mode .qr-frame img {
+    width: 360px;
+    height: 360px;
+  }
+
+  .countdown-wrap {
+    margin: 0 auto 1.35rem;
+    max-width: 340px;
+  }
+
+  .countdown-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
+  }
+
+  .countdown-bar {
+    height: 7px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .countdown-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 1s linear;
+  }
+
+  .qr-meta-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .meta-value {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  .qr-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .qr-actions .btn {
+    flex: 1 1 150px;
+  }
+
+  @media (max-width: 480px) {
+    .qr-card { padding: 1.35rem; }
+    .qr-frame img,
+    .projector-mode .qr-frame img { width: 220px; height: 220px; }
+  }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  <a href="{{ url_for('teacher_dashboard') }}" class="nav-link">
+    <i class="fa-solid fa-gauge"></i> Dashboard
+  </a>
+  <a href="{{ url_for('student_details') }}" class="nav-link">
+    <i class="fa-solid fa-table-list"></i> My Logs
+  </a>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="qr-layout" id="qrLayout">
+    <div class="qr-card">
+      <div class="qr-header">
+        <h1>Classroom Attendance QR</h1>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="live-badge"><span class="live-dot"></span> Active</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="projectorBtn" onclick="toggleProjector()">
+            <i class="fa-solid fa-expand"></i> Projector
+          </button>
+        </div>
+      </div>
+
+      <div class="session-pills">
+        <span class="badge badge-primary"><i class="fa-solid fa-book"></i> Subject: {{ subject }}</span>
+        <span class="badge badge-neutral"><i class="fa-solid fa-chalkboard-user"></i> {{ teacher.Name }}</span>
+      </div>
+
+      <form method="POST" action="{{ url_for('view_qrs') }}" class="subject-switch-form">
+        <input type="text" name="subject" class="subject-switch-input" value="{{ subject }}" placeholder="Change subject..." required>
+        <button type="submit" class="btn btn-secondary btn-sm">
+          <i class="fa-solid fa-check"></i> Set Subject
+        </button>
+      </form>
+
+      <div class="qr-frame">
+        <img src="{{ qr_image }}" alt="Attendance QR Code">
+      </div>
+
+      <div class="countdown-wrap">
+        <div class="countdown-meta">
+          <span>Expires &amp; rotates in</span>
+          <span class="mono" id="timerText">--:--</span>
+        </div>
+        <div class="countdown-bar">
+          <div class="countdown-fill" id="timerBar"></div>
+        </div>
+      </div>
+
+      <div class="qr-meta-box">
+        <div>
+          <span class="meta-label">Active Token</span>
+          <span class="meta-value">{{ token }}</span>
+        </div>
+        <div class="meta-row">
+          <div style="flex: 1; min-width: 180px;">
+            <span class="meta-label">Check-In URL</span>
+            <span class="meta-value" id="qrUrlText">{{ qr_url }}</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyBtn" onclick="copyQrUrl()">
+            <i class="fa-regular fa-copy"></i> Copy URL
+          </button>
+        </div>
+      </div>
+
+      <div class="qr-actions">
+        <a href="{{ url_for('refresh_qr') }}" class="btn btn-primary">
+          <i class="fa-solid fa-arrows-rotate"></i> Rotate QR Now
+        </a>
+        <a href="{{ url_for('student_details') }}" class="btn btn-secondary">
+          <i class="fa-solid fa-table-list"></i> View Check-Ins
+        </a>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">
+          <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyQrUrl() {
+    const url = document.getElementById('qrUrlText').textContent.trim();
+    const btn = document.getElementById('copyBtn');
+    navigator.clipboard.writeText(url).then(() => {
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      btn.classList.add('btn-success');
+      btn.classList.remove('btn-secondary');
+      setTimeout(() => {
+        btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy URL';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-secondary');
+      }, 2000);
+    });
+  }
+
+  function toggleProjector() {
+    const layout = document.getElementById('qrLayout');
+    const btn = document.getElementById('projectorBtn');
+    const active = layout.classList.toggle('projector-mode');
+    btn.innerHTML = active
+      ? '<i class="fa-solid fa-compress"></i> Normal'
+      : '<i class="fa-solid fa-expand"></i> Projector';
+  }
+
+  (function startCountdown() {
+    const total = {{ ttl_seconds|int }};
+    let remaining = {{ remaining_seconds|int }};
+    const textEl = document.getElementById('timerText');
+    const barEl = document.getElementById('timerBar');
+
+    function render() {
+      const clamped = Math.max(0, remaining);
+      const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const secs = String(clamped % 60).padStart(2, '0');
+      textEl.textContent = mins + ':' + secs;
+      barEl.style.width = ((clamped / total) * 100) + '%';
+    }
+
+    render();
+    setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.location.reload();
+        return;
+      }
+      render();
+    }, 1000);
+  })();
+</script>
+{% endblock %}

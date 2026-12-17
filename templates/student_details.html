@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Logs — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .records-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .records-head h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .records-head p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-top: 0.2rem;
+  }
+
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .manual-card {
+    margin-bottom: 1.5rem;
+  }
+
+  .manual-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.85rem;
+    align-items: end;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    max-width: 300px;
+  }
+
+  .search-wrap i {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  .filter-control {
+    padding: 0.64rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .filter-control:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+
+  .search-input {
+    width: 100%;
+    padding-left: 2.4rem;
+  }
+
+  .student-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .avatar-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+  }
+
+  .empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+  }
+
+  .empty-state h3 { font-size: 1.15rem; font-weight: 700; }
+  .empty-state p { color: var(--text-muted); font-size: 0.92rem; margin: 0.4rem auto 1.35rem; max-width: 380px; }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  {% if role == 'admin' %}
+    <a href="{{ url_for('department_dashboard') }}" class="nav-link">
+      <i class="fa-solid fa-building-columns"></i> Department
+    </a>
+    <a href="{{ url_for('manage_teachers') }}" class="nav-link">
+      <i class="fa-solid fa-chalkboard-user"></i> Teachers
+    </a>
+    <a href="{{ url_for('manage_students') }}" class="nav-link">
+      <i class="fa-solid fa-users-gear"></i> Students
+    </a>
+  {% else %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-link">
+      <i class="fa-solid fa-gauge"></i> Dashboard
+    </a>
+    <a href="{{ url_for('view_qrs') }}" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-qrcode"></i> View QR
+    </a>
+  {% endif %}
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="hero-header-card">
+    <div class="records-head">
+      <div>
+        <h1>{{ 'Department Attendance Logs' if role == 'admin' else 'My Class Attendance Logs' }}</h1>
+        <p>{{ 'All faculty & subjects across the department.' if role == 'admin' else teacher.Name ~ ' (' ~ teacher.Subject ~ ')' }}</p>
+      </div>
+      <div class="head-actions no-print">
+        <a href="{{ url_for('export_attendance') }}" class="btn btn-secondary">
+          <i class="fa-solid fa-file-csv"></i> Export CSV
+        </a>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print
+        </button>
+        {% if role == 'admin' %}
+          <a href="{{ url_for('department_dashboard') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Department
+          </a>
+        {% else %}
+          <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if feedback %}
+    <div class="alert {% if feedback.status == 'success' %}alert-success{% else %}alert-error{% endif %} no-print" style="margin-top: 0; margin-bottom: 1.5rem;">
+      <i class="{% if feedback.status == 'success' %}fa-solid fa-circle-check{% else %}fa-solid fa-circle-exclamation{% endif %}"></i>
+      <span>{{ feedback.message }}</span>
+    </div>
+  {% endif %}
+
+  <div class="stats-grid" style="margin-bottom: 1.5rem;">
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Total Check-Ins</div>
+        <div class="stat-value">{{ students|length }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);">
+        <i class="fa-solid fa-clipboard-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Present Today ({{ today_date }})</div>
+        <div class="stat-value">
+          {{ students|selectattr('Date', 'equalto', today_date)|selectattr('Attendance', 'equalto', 'Present')|list|length }}
+        </div>
+      </div>
+      <div class="stat-icon" style="background: var(--success-soft); color: #059669;">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Unique Students Logged</div>
+        <div class="stat-value">{{ (students|map(attribute='StudentID')|unique|list)|length }}</div>
+      </div>
+      <div class="stat-icon" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;">
+        <i class="fa-solid fa-users"></i>
+      </div>
+    </div>
+  </div>
+
+  {% if registered_students %}
+    <section class="card manual-card no-print">
+      <div class="card-header" style="margin-bottom: 1rem;">
+        <h2 class="card-title"><i class="fa-solid fa-pen-to-square"></i> Manual Attendance Entry</h2>
+      </div>
+      <form method="POST" action="{{ url_for('attendance_action') }}" class="manual-form">
+        <input type="hidden" name="action" value="manual_mark">
+
+        <div class="field">
+          <label class="field-label" for="manual-student">Student</label>
+          <select id="manual-student" name="student_id" class="filter-control" required>
+            {% for rs in registered_students %}
+              <option value="{{ rs.StudentID }}">{{ rs.Name }} ({{ rs.StudentID }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% if role == 'admin' and teachers %}
+          <div class="field">
+            <label class="field-label" for="manual-teacher">Teacher</label>
+            <select id="manual-teacher" name="teacher_id" class="filter-control" required>
+              {% for t in teachers %}
+                <option value="{{ t.TeacherID }}">{{ t.Name }} ({{ t.Subject }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="field">
+          <label class="field-label" for="manual-subject">Subject</label>
+          <input
+            id="manual-subject"
+            type="text"
+            name="subject"
+            class="filter-control"
+            value="{{ '' if role == 'admin' else teacher.Subject }}"
+            placeholder="Subject name"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="manual-status">Status</label>
+          <select id="manual-status" name="status" class="filter-control">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="manual-date">Date</label>
+          <input id="manual-date" type="date" name="date" class="filter-control mono" value="{{ today_date }}" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-check"></i> Save Entry
+        </button>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if students %}
+    <div class="card">
+      <div class="toolbar no-print">
+        <div class="filter-group">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="searchBox"
+              class="filter-control search-input"
+              placeholder="Search ID, Name, Subject..."
+            >
+          </div>
+          <input type="date" id="dateFilter" class="filter-control mono" aria-label="Filter by date">
+          <select id="statusFilter" class="filter-control" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearFilters()">Reset</button>
+        </div>
+        <span class="badge badge-neutral" id="rowCountBadge">{{ students|length }} records</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="attendanceTable">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Student ID</th>
+              <th>Subject</th>
+              <th>Teacher</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students|reverse %}
+              <tr
+                data-search="{{ (student.StudentID ~ ' ' ~ student.Name ~ ' ' ~ student.Subject ~ ' ' ~ teachers_map.get(student.TeacherID, student.TeacherID))|lower }}"
+                data-date="{{ student.Date }}"
+                data-status="{{ student.Attendance }}"
+              >
+                <td>
+                  <div class="student-cell">
+                    <span class="avatar-dot">{{ (student.Name or 'S')[:2] }}</span>
+                    <strong>{{ student.Name }}</strong>
+                  </div>
+                </td>
+                <td class="mono">{{ student.StudentID }}</td>
+                <td><span class="badge badge-primary">{{ student.Subject }}</span></td>
+                <td>{{ teachers_map.get(student.TeacherID, student.TeacherID) }}</td>
+                <td>
+                  {% if student.Attendance == 'Present' %}
+                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Present</span>
+                  {% else %}
+                    <span class="badge badge-danger"><i class="fa-solid fa-xmark"></i> {{ student.Attendance }}</span>
+                  {% endif %}
+                </td>
+                <td class="mono">{{ student.Date }}</td>
+                <td class="mono">{{ student.Time if student.Time else '-' }}</td>
+                <td class="no-print">
+                  <form
+                    method="POST"
+                    action="{{ url_for('attendance_action') }}"
+                    onsubmit="return confirm('Delete log for {{ student.StudentID }} ({{ student.Subject }}) on {{ student.Date }}?');"
+                  >
+                    <input type="hidden" name="action" value="delete_row">
+                    <input type="hidden" name="student_id" value="{{ student.StudentID }}">
+                    <input type="hidden" name="date" value="{{ student.Date }}">
+                    <input type="hidden" name="time" value="{{ student.Time }}">
+                    <input type="hidden" name="teacher_id" value="{{ student.TeacherID }}">
+                    <input type="hidden" name="subject" value="{{ student.Subject }}">
+                    <button type="submit" class="btn btn-danger-ghost btn-sm" title="Delete entry">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+      <h3>No Attendance Records Yet</h3>
+      <p>No check-in logs recorded yet.</p>
+      {% if role == 'teacher' %}
+        <a href="{{ url_for('view_qrs') }}" class="btn btn-primary">
+          <i class="fa-solid fa-qrcode"></i> Generate QR Code
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const searchBox = document.getElementById('searchBox');
+  const dateFilter = document.getElementById('dateFilter');
+  const statusFilter = document.getElementById('statusFilter');
+
+  function applyFilters() {
+    const query = (searchBox ? searchBox.value : '').trim().toLowerCase();
+    const dateVal = dateFilter ? dateFilter.value : '';
+    const statusVal = statusFilter ? statusFilter.value : '';
+    const rows = document.querySelectorAll('#attendanceTable tbody tr');
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const text = row.getAttribute('data-search') || '';
+      const rowDate = row.getAttribute('data-date') || '';
+      const rowStatus = row.getAttribute('data-status') || '';
+
+      const match =
+        text.includes(query) &&
+        (!dateVal || rowDate === dateVal) &&
+        (!statusVal || rowStatus === statusVal);
+
+      row.style.display = match ? '' : 'none';
+      if (match) visible += 1;
+    });
+
+    const badge = document.getElementById('rowCountBadge');
+    if (badge) {
+      badge.textContent = visible + (visible === 1 ? ' record' : ' records');
+    }
+  }
+
+  function clearFilters() {
+    if (searchBox) searchBox.value = '';
+    if (dateFilter) dateFilter.value = '';
+    if (statusFilter) statusFilter.value = '';
+    applyFilters();
+  }
+
+  if (searchBox) searchBox.addEventListener('input', applyFilters);
+  if (dateFilter) dateFilter.addEventListener('change', applyFilters);
+  if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+</script>
+{% endblock %}

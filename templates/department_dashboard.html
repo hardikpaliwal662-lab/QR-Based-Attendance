@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Department Control Panel — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dash-header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .dash-header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.35rem;
+    margin-top: 1.5rem;
+  }
+
+  .action-card {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-md), var(--glass-highlight);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out), outline-color 0.24s ease;
+  }
+
+  .action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    outline-color: rgba(79, 70, 229, 0.26);
+  }
+
+  .action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .action-icon--teachers { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+  .action-icon--students { background: rgba(14, 165, 233, 0.12); color: #0284c7; }
+  .action-icon--records { background: var(--success-soft); color: #059669; }
+
+  .action-card h2 {
+    font-size: 1.22rem;
+    font-weight: 700;
+  }
+
+  .action-card p {
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+    margin-top: 0.35rem;
+  }
+
+  .faculty-card {
+    margin-top: 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  <span class="nav-pill">
+    <i class="fa-solid fa-building-columns"></i> {{ department }} Admin
+  </span>
+  <a href="{{ url_for('manage_teachers') }}" class="nav-link">
+    <i class="fa-solid fa-chalkboard-user"></i> Teachers
+  </a>
+  <a href="{{ url_for('manage_students') }}" class="nav-link">
+    <i class="fa-solid fa-users-gear"></i> Students
+  </a>
+  <a href="{{ url_for('student_details') }}" class="nav-link">
+    <i class="fa-solid fa-table-list"></i> Attendance
+  </a>
+  <a href="{{ url_for('change_password') }}" class="nav-link">
+    <i class="fa-solid fa-key"></i> Password
+  </a>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="hero-header-card">
+    <div class="dash-header">
+      <div>
+        <h1>{{ department }} — Department Control</h1>
+        <p>Signed in as <strong>{{ admin_name }}</strong> &middot; Date: <span class="mono">{{ stats.today_date }}</span></p>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="{{ url_for('export_attendance') }}" class="btn btn-secondary">
+          <i class="fa-solid fa-file-csv"></i> Export Department CSV
+        </a>
+        <a href="{{ url_for('manage_students') }}" class="btn btn-primary">
+          <i class="fa-solid fa-user-plus"></i> Add Student / Teacher
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if feedback %}
+    <div class="alert {% if feedback.status == 'success' %}alert-success{% else %}alert-error{% endif %}" style="margin-top: 0; margin-bottom: 1.5rem;">
+      <i class="{% if feedback.status == 'success' %}fa-solid fa-circle-check{% else %}fa-solid fa-circle-exclamation{% endif %}"></i>
+      <span>{{ feedback.message }}</span>
+    </div>
+  {% endif %}
+
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Faculty / Teachers</div>
+        <div class="stat-value">{{ stats.total_teachers }}</div>
+      </div>
+      <div class="stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;">
+        <i class="fa-solid fa-chalkboard-user"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Registered Students</div>
+        <div class="stat-value">{{ stats.total_students }}</div>
+      </div>
+      <div class="stat-icon" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;">
+        <i class="fa-solid fa-user-graduate"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Check-Ins Today</div>
+        <div class="stat-value">{{ stats.present_today }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--success-soft); color: #059669;">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">All Attendance Logs</div>
+        <div class="stat-value">{{ stats.total_records }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);">
+        <i class="fa-solid fa-clipboard-list"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-grid">
+    <article class="action-card">
+      <div>
+        <div class="action-icon action-icon--teachers"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <h2>Manage Teachers</h2>
+        <p>Create, edit, or remove faculty accounts and assign their default subjects.</p>
+      </div>
+      <a href="{{ url_for('manage_teachers') }}" class="btn btn-primary btn-block">
+        Open Teachers Roster
+      </a>
+    </article>
+
+    <article class="action-card">
+      <div>
+        <div class="action-icon action-icon--students"><i class="fa-solid fa-users-gear"></i></div>
+        <h2>Manage Students</h2>
+        <p>Add new students, update student names or passwords, and remove old accounts.</p>
+      </div>
+      <a href="{{ url_for('manage_students') }}" class="btn btn-secondary btn-block">
+        Open Students Roster
+      </a>
+    </article>
+
+    <article class="action-card">
+      <div>
+        <div class="action-icon action-icon--records"><i class="fa-solid fa-clipboard-list"></i></div>
+        <h2>Department Attendance</h2>
+        <p>View attendance across all teachers and subjects, filter logs, print, or export CSV.</p>
+      </div>
+      <a href="{{ url_for('student_details') }}" class="btn btn-secondary btn-block">
+        View All Attendance
+      </a>
+    </article>
+  </div>
+
+  {% if reset_requests %}
+    <section class="card faculty-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-key"></i> Pending Password Reset Requests</h2>
+        <span class="badge badge-primary">{{ reset_requests|length }} Pending</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Requested At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in reset_requests %}
+              <tr>
+                <td>
+                  <span class="badge {{ 'badge-primary' if req.role == 'teacher' else 'badge-neutral' }}">
+                    {{ req.role|capitalize }}
+                  </span>
+                </td>
+                <td class="mono"><strong>{{ req.user_id }}</strong></td>
+                <td>{{ req.name }}</td>
+                <td class="mono">{{ req.requested_at }}</td>
+                <td>
+                  <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                    <form method="POST" action="{{ url_for('password_reset_action') }}" style="display: inline;">
+                      <input type="hidden" name="req_id" value="{{ req.req_id }}">
+                      <input type="hidden" name="action" value="approve">
+                      <button type="submit" class="btn btn-success btn-sm">
+                        <i class="fa-solid fa-check"></i> Approve &amp; Reset
+                      </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('password_reset_action') }}" style="display: inline;">
+                      <input type="hidden" name="req_id" value="{{ req.req_id }}">
+                      <input type="hidden" name="action" value="dismiss">
+                      <button type="submit" class="btn btn-danger-ghost btn-sm">
+                        <i class="fa-solid fa-xmark"></i> Dismiss
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if teachers %}
+    <section class="card faculty-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-chalkboard-user"></i> Active Faculty Directory</h2>
+        <a href="{{ url_for('manage_teachers') }}" class="btn btn-secondary btn-sm">Manage All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Teacher ID</th>
+              <th>Name</th>
+              <th>Default Subject</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in teachers %}
+              <tr>
+                <td class="mono"><strong>{{ t.TeacherID }}</strong></td>
+                <td>{{ t.Name }}</td>
+                <td><span class="badge badge-primary">{{ t.Subject }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="card faculty-card" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+    <div>
+      <h2 class="card-title"><i class="fa-solid fa-shield-halved"></i> Admin Recovery Key</h2>
+      <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 0.25rem;">
+        Keep this key saved safely to reset the Department Admin password from the Forgot Password page if locked out.
+      </p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+      <code id="recoveryKeyDisplay" class="badge badge-neutral mono" style="font-size: 0.86rem; padding: 0.48rem 0.85rem;">REC-••••-••••-••••</code>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggleRecBtn" onclick="toggleRecoveryKey()">
+        <i class="fa-solid fa-eye"></i> Show
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="copyRecBtn" onclick="copyRecoveryKey()">
+        <i class="fa-regular fa-copy"></i> Copy
+      </button>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const actualRecoveryKey = {{ recovery_key | tojson }};
+  let recVisible = false;
+
+  function toggleRecoveryKey() {
+    recVisible = !recVisible;
+    document.getElementById('recoveryKeyDisplay').textContent = recVisible ? actualRecoveryKey : 'REC-••••-••••-••••';
+    document.getElementById('toggleRecBtn').innerHTML = recVisible
+      ? '<i class="fa-solid fa-eye-slash"></i> Hide'
+      : '<i class="fa-solid fa-eye"></i> Show';
+  }
+
+  function copyRecoveryKey() {
+    navigator.clipboard.writeText(actualRecoveryKey).then(() => {
+      const btn = document.getElementById('copyRecBtn');
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+      setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 1600);
+    });
+  }
+</script>
+{% endblock %}

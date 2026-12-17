@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .profile-banner {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.34) 0%, transparent 45%),
+      radial-gradient(circle at 86% 78%, rgba(168, 85, 247, 0.34) 0%, transparent 45%),
+      linear-gradient(135deg, #17153b 0%, #3730a3 55%, #0369a1 100%);
+    color: #fff;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1.85rem 2.1rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-banner::after {
+    content: '';
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    right: -70px;
+    top: -90px;
+    pointer-events: none;
+  }
+
+  .profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .profile-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    display: grid;
+    place-items: center;
+    font-size: 1.28rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+  }
+
+  .profile-identity h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .profile-sub {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .today-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .today-pill--ok {
+    background: rgba(52, 211, 153, 0.22);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+  }
+
+  .today-pill--pending {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+  }
+
+  .progress-ring-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .ring-svg {
+    width: 58px;
+    height: 58px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 6;
+  }
+
+  .ring-fg {
+    fill: none;
+    stroke: #34d399;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .ring-label strong {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .ring-label span {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    align-items: start;
+  }
+
+  .missed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .missed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: #b91c1c;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .empty-note {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 1rem;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  {% if student_id %}
+    <a href="{{ url_for('scan_qr') }}" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-camera"></i> Scan QR
+    </a>
+    <span class="nav-pill"><i class="fa-solid fa-id-card"></i> {{ student_id }}</span>
+    <a href="{{ url_for('change_password') }}" class="nav-link">
+      <i class="fa-solid fa-key"></i> Password
+    </a>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+  {% else %}
+    <a href="{{ url_for('dashboard_login') }}" class="btn btn-primary btn-sm">Login</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% set present_count = attendance_records|selectattr('status', 'equalto', 'Present')|list|length %}
+  {% set missed_count = missed_days|length %}
+  {% set total_count = present_count + missed_count %}
+
+  <section class="profile-banner">
+    <div class="profile-identity">
+      <div class="profile-avatar">{{ (student_name or student_id or 'S')[:2] }}</div>
+      <div>
+        <h1>{{ student_name or 'Student' }}</h1>
+        <div class="profile-sub">
+          <span>ID: <span class="mono">{{ student_id }}</span></span>
+          {% if marked_today %}
+            <span class="today-pill today-pill--ok"><i class="fa-solid fa-circle-check"></i> Present Today</span>
+          {% else %}
+            <span class="today-pill today-pill--pending"><i class="fa-regular fa-clock"></i> Not Marked Today</span>
+            <a href="{{ url_for('scan_qr') }}" class="btn btn-success btn-sm">
+              <i class="fa-solid fa-camera"></i> Scan Attendance QR
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% set circumference = 150.8 %}
+    {% set dash_offset = circumference - (circumference * (attendance_percentage / 100)) %}
+    <div class="progress-ring-box">
+      <svg class="ring-svg" viewBox="0 0 60 60">
+        <circle class="ring-bg" cx="30" cy="30" r="24"></circle>
+        <circle
+          class="ring-fg"
+          cx="30"
+          cy="30"
+          r="24"
+          stroke-dasharray="{{ circumference }}"
+          stroke-dashoffset="{{ dash_offset }}"
+        ></circle>
+      </svg>
+      <div class="ring-label">
+        <strong>{{ attendance_percentage }}%</strong>
+        <span>Overall Attendance</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Present Days</div>
+        <div class="stat-value">{{ present_count }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--success-soft); color: #059669;">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Missed Days</div>
+        <div class="stat-value">{{ missed_count }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--danger-soft); color: #dc2626;">
+        <i class="fa-solid fa-calendar-xmark"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">Total Class Days</div>
+        <div class="stat-value">{{ total_count }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);">
+        <i class="fa-solid fa-calendar-days"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Attendance History</h2>
+        <span class="badge badge-neutral">{{ attendance_records|length }} entries</span>
+      </div>
+
+      {% if attendance_records %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Subject</th>
+                <th>Teacher</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in attendance_records|reverse %}
+                <tr>
+                  <td class="mono">{{ record.date }}</td>
+                  <td><span class="badge badge-primary">{{ record.subject }}</span></td>
+                  <td>{{ record.teacher }}</td>
+                  <td class="mono">{{ record.time if record.time else '-' }}</td>
+                  <td>
+                    {% if record.status == 'Present' %}
+                      <span class="badge badge-success"><i class="fa-solid fa-check"></i> Present</span>
+                    {% else %}
+                      <span class="badge badge-danger"><i class="fa-solid fa-xmark"></i> {{ record.status }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-note">No attendance records found yet. Scan today's QR code in class to check in!</div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Missed Days</h2>
+        <span class="badge badge-neutral">{{ missed_count }}</span>
+      </div>
+
+      {% if missed_days %}
+        <div class="missed-chips">
+          {% for missed in missed_days|reverse %}
+            <span class="missed-chip"><i class="fa-regular fa-calendar"></i> {{ missed }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-note">
+          <i class="fa-solid fa-award" style="color: var(--success);"></i>
+          Zero missed days recorded!
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

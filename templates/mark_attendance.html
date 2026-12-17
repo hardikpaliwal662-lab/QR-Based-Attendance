@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance — QR Based Attendance{% endblock %}
+{% block main_class %}page-main--centered{% endblock %}
+
+{% block head_extra %}
+<style>
+  .checkin-card {
+    width: 100%;
+    max-width: 450px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--glass-highlight);
+    padding: 2.15rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .checkin-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  .checkin-head {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .checkin-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(14, 165, 233, 0.14));
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 1.45rem;
+    margin: 0 auto 0.95rem;
+  }
+
+  .checkin-head h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .checkin-head p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .info-list {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .info-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .info-label i {
+    color: var(--primary);
+    width: 16px;
+    text-align: center;
+  }
+
+  .info-value {
+    font-weight: 700;
+    color: var(--text);
+  }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  <span class="nav-pill"><i class="fa-solid fa-id-badge"></i> {{ session.get('student_id', '') }}</span>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="checkin-card">
+    <div class="checkin-head">
+      <div class="checkin-icon"><i class="fa-solid fa-user-check"></i></div>
+      <h1>Confirm Check-In</h1>
+      <p>Verify your details below and mark your attendance for today.</p>
+    </div>
+
+    <div class="info-list">
+      <div class="info-row">
+        <span class="info-label"><i class="fa-solid fa-id-card"></i> Student ID</span>
+        <span class="info-value mono">{{ session.get('student_id', '') }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><i class="fa-solid fa-user"></i> Name</span>
+        <span class="info-value">{{ name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><i class="fa-solid fa-book"></i> Subject</span>
+        <span class="info-value">{{ subject }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><i class="fa-solid fa-chalkboard-user"></i> Teacher</span>
+        <span class="info-value">{{ teacher_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><i class="fa-solid fa-calendar-day"></i> Date</span>
+        <span class="info-value mono">{{ date }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><i class="fa-regular fa-clock"></i> Current Time</span>
+        <span class="info-value mono" id="clock">--:--:--</span>
+      </div>
+    </div>
+
+    {% if already_marked %}
+      <div class="alert alert-success" style="margin-top: 0; margin-bottom: 1rem;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ error or 'Your attendance is already recorded for today.' }}</span>
+      </div>
+      <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-chart-line"></i> Open Student Dashboard
+      </a>
+    {% else %}
+      <form method="POST" id="attendanceForm" autocomplete="off">
+        <button type="submit" class="btn btn-success btn-block">
+          <i class="fa-solid fa-circle-check"></i> Mark Present
+        </button>
+      </form>
+
+      {% if error %}
+        <div class="alert alert-error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>{{ error }}</span>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+</script>
+{% endblock %}

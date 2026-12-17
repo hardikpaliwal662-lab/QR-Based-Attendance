@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error }} — QR Based Attendance{% endblock %}
+{% block main_class %}page-main--centered{% endblock %}
+
+{% block head_extra %}
+<style>
+  .error-card {
+    width: 100%;
+    max-width: 490px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--glass-highlight);
+    padding: 2.35rem 2.1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .error-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--danger), var(--warning));
+  }
+
+  .error-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(245, 158, 11, 0.14));
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: var(--danger);
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    margin: 0 auto 1.2rem;
+  }
+
+  .error-card h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .error-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+  }
+
+  .error-actions {
+    margin-top: 1.6rem;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="error-card">
+    <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h1>{{ error }}</h1>
+    <p>{{ message }}</p>
+
+    <div class="error-actions">
+      <a href="{{ url_for('home') }}" class="btn btn-primary">
+        <i class="fa-solid fa-house"></i> Go to Home
+      </a>
+      <a href="javascript:history.back()" class="btn btn-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Go Back
+      </a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .mgmt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .mgmt-head h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .mgmt-head p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-top: 0.2rem;
+  }
+
+  .mgmt-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 961px) {
+    .mgmt-grid > .card:first-child {
+      position: sticky;
+      top: 5.2rem;
+    }
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    max-width: 340px;
+  }
+
+  .search-wrap i {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.65rem 1rem 0.65rem 2.4rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .search-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+
+  .inline-input {
+    width: 100%;
+    min-width: 130px;
+    padding: 0.48rem 0.7rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+
+  .inline-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .student-id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .avatar-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .empty-note {
+    text-align: center;
+    padding: 2.25rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 960px) {
+    .mgmt-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  <a href="{{ url_for('department_dashboard') }}" class="nav-link">
+    <i class="fa-solid fa-building-columns"></i> Department
+  </a>
+  <a href="{{ url_for('manage_teachers') }}" class="nav-link">
+    <i class="fa-solid fa-chalkboard-user"></i> Teachers
+  </a>
+  <a href="{{ url_for('student_details') }}" class="nav-link">
+    <i class="fa-solid fa-table-list"></i> Attendance
+  </a>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="hero-header-card">
+    <div class="mgmt-head">
+      <div>
+        <h1>Manage Students</h1>
+        <p>Add new students, update names or passwords, or remove students from the roster.</p>
+      </div>
+      <a href="{{ url_for('department_dashboard') }}" class="btn btn-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Back to Department
+      </a>
+    </div>
+  </div>
+
+  {% if feedback %}
+    <div class="alert {% if feedback.status == 'success' %}alert-success{% else %}alert-error{% endif %}" style="margin-top: 0; margin-bottom: 1.5rem;">
+      <i class="{% if feedback.status == 'success' %}fa-solid fa-circle-check{% else %}fa-solid fa-circle-exclamation{% endif %}"></i>
+      <span>{{ feedback.message }}</span>
+    </div>
+  {% endif %}
+
+  <div class="mgmt-grid">
+    <!-- Add Student Form -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-user-plus"></i> Add New Student</h2>
+      </div>
+
+      <form method="POST" class="form-stack" autocomplete="off">
+        <input type="hidden" name="action" value="add">
+
+        <div class="field">
+          <label class="field-label" for="add-student-id">Enrollment / Student ID</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-id-card input-icon"></i>
+            <input
+              class="input-control"
+              type="text"
+              id="add-student-id"
+              name="student_id"
+              placeholder="e.g. student101 or EN202601"
+              autocomplete="off"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="add-name">Full Name</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user input-icon"></i>
+            <input
+              class="input-control"
+              type="text"
+              id="add-name"
+              name="name"
+              placeholder="e.g. Rahul Sharma"
+              autocomplete="off"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="add-password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input
+              class="input-control password-input"
+              type="password"
+              id="add-password"
+              name="password"
+              placeholder="Create student password"
+              autocomplete="new-password"
+              required
+            >
+            <i class="toggle-password fa-solid fa-eye" title="Show or hide password"></i>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-plus"></i> Add Student
+        </button>
+      </form>
+    </section>
+
+    <!-- Registered Students Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-users"></i> Registered Students</h2>
+        <span class="badge badge-primary" id="studentCountBadge">{{ students|length }} total</span>
+      </div>
+
+      {% if students %}
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="studentSearch"
+              class="search-input"
+              placeholder="Filter by Student ID or Name..."
+            >
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>New Password (Optional)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+                {% set form_id = 'update-form-' ~ loop.index %}
+                <tr data-search="{{ (s.StudentID ~ ' ' ~ s.Name)|lower }}">
+                  <td>
+                    <div class="student-id-pill">
+                      <span class="avatar-dot">{{ (s.Name or s.StudentID)[:2] }}</span>
+                      <span class="mono"><strong>{{ s.StudentID }}</strong></span>
+                    </div>
+                  </td>
+                  <td>
+                    <form id="{{ form_id }}" method="POST">
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="student_id" value="{{ s.StudentID }}">
+                    </form>
+                    <input
+                      form="{{ form_id }}"
+                      class="inline-input"
+                      type="text"
+                      name="name"
+                      value="{{ s.Name }}"
+                      aria-label="Student name for {{ s.StudentID }}"
+                      required
+                    >
+                  </td>
+                  <td>
+                    <input
+                      form="{{ form_id }}"
+                      class="inline-input"
+                      type="password"
+                      name="password"
+                      placeholder="Leave blank to keep"
+                      aria-label="New password for {{ s.StudentID }}"
+                    >
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button form="{{ form_id }}" type="submit" class="btn btn-secondary btn-sm" title="Save changes">
+                        <i class="fa-solid fa-floppy-disk"></i> Save
+                      </button>
+
+                      <form
+                        method="POST"
+                        onsubmit="return confirm('Remove {{ s.Name }} ({{ s.StudentID }}) from the student roster?');"
+                      >
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="student_id" value="{{ s.StudentID }}">
+                        <button type="submit" class="btn btn-danger-ghost btn-sm" title="Remove student">
+                          <i class="fa-solid fa-trash"></i> Remove
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-note">
+          No students registered yet. Add your first student using the form on the left.
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='show_password.js') }}"></script>
+  <script>
+    const searchInput = document.getElementById('studentSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        const rows = document.querySelectorAll('#studentsTable tbody tr');
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const text = row.getAttribute('data-search') || '';
+          const match = text.includes(query);
+          row.style.display = match ? '' : 'none';
+          if (match) visible += 1;
+        });
+
+        const badge = document.getElementById('studentCountBadge');
+        if (badge) {
+          badge.textContent = visible + ' total';
+        }
+      });
+    }
+  </script>
+{% endblock %}

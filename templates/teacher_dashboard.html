@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dash-header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .dash-header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+
+  .quick-qr-bar {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(79, 70, 229, 0.2);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.45rem;
+    box-shadow: var(--shadow-md), var(--glass-highlight);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .quick-qr-form {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    flex: 1 1 320px;
+    justify-content: flex-end;
+  }
+
+  .subject-input {
+    min-width: 220px;
+    padding: 0.68rem 0.95rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+
+  .subject-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.35rem;
+    margin-top: 1.5rem;
+  }
+
+  .action-card {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-md), var(--glass-highlight);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    transition: transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out), outline-color 0.24s ease;
+  }
+
+  .action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    outline-color: rgba(79, 70, 229, 0.26);
+  }
+
+  .action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .action-icon--qr { background: var(--primary-soft); color: var(--primary); }
+  .action-icon--records { background: var(--success-soft); color: #059669; }
+
+  .action-card h2 {
+    font-size: 1.22rem;
+    font-weight: 700;
+  }
+
+  .action-card p {
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+    margin-top: 0.35rem;
+  }
+
+  .tip-banner {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tip-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .tip-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(14, 165, 233, 0.12);
+    color: #0284c7;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .tip-banner h3 { font-size: 0.94rem; font-weight: 700; }
+  .tip-banner p { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem; }
+</style>
+{% endblock %}
+
+{% block nav_actions %}
+  <span class="nav-pill">
+    <i class="fa-solid fa-chalkboard-user"></i> {{ teacher.Name }} &middot; {{ teacher.Subject }}
+  </span>
+  <a href="{{ url_for('view_qrs') }}" class="nav-link">
+    <i class="fa-solid fa-qrcode"></i> View QR
+  </a>
+  <a href="{{ url_for('student_details') }}" class="nav-link">
+    <i class="fa-solid fa-table-list"></i> My Logs
+  </a>
+  <a href="{{ url_for('change_password') }}" class="nav-link">
+    <i class="fa-solid fa-key"></i> Password
+  </a>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger-ghost btn-sm">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="hero-header-card">
+    <div class="dash-header">
+      <div>
+        <h1>Welcome, {{ teacher.Name }}</h1>
+        <p>Teacher Portal &middot; Subject: <strong>{{ teacher.Subject }}</strong> &middot; <span class="mono">{{ stats.today_date }}</span></p>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="{{ url_for('export_attendance') }}" class="btn btn-secondary">
+          <i class="fa-solid fa-file-csv"></i> Export My CSV
+        </a>
+        <a href="{{ url_for('view_qrs') }}" class="btn btn-primary">
+          <i class="fa-solid fa-qrcode"></i> Launch Classroom QR
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">My Present Today</div>
+        <div class="stat-value">{{ stats.present_today }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--success-soft); color: #059669;">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+    </div>
+
+    <div class="stat-tile">
+      <div>
+        <div class="stat-label">My Total Records</div>
+        <div class="stat-value">{{ stats.my_total_records }}</div>
+      </div>
+      <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);">
+        <i class="fa-solid fa-clipboard-list"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-qr-bar">
+    <div>
+      <strong style="font-size: 0.98rem;">Start a Subject / Lecture QR Session</strong>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">
+        Generate a rotating QR code for your lecture so students can check in from their phones.
+      </p>
+    </div>
+    <form method="POST" action="{{ url_for('view_qrs') }}" class="quick-qr-form">
+      <input
+        type="text"
+        name="subject"
+        class="subject-input"
+        value="{{ teacher.Subject }}"
+        placeholder="Subject / Lecture name"
+        required
+      >
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-qrcode"></i> Generate QR
+      </button>
+    </form>
+  </div>
+
+  <div class="action-grid">
+    <article class="action-card">
+      <div>
+        <div class="action-icon action-icon--qr"><i class="fa-solid fa-qrcode"></i></div>
+        <h2>Live Attendance QR</h2>
+        <p>Project your rotating 3-minute QR code for the current lecture with live countdown.</p>
+      </div>
+      <a href="{{ url_for('view_qrs') }}" class="btn btn-primary btn-block">Display QR Code</a>
+    </article>
+
+    <article class="action-card">
+      <div>
+        <div class="action-icon action-icon--records"><i class="fa-solid fa-clipboard-list"></i></div>
+        <h2>My Class Attendance Logs</h2>
+        <p>View and filter check-ins for your lectures, manually mark students, print, or export CSV.</p>
+      </div>
+      <a href="{{ url_for('student_details') }}" class="btn btn-secondary btn-block">Open My Attendance Logs</a>
+    </article>
+  </div>
+
+  <div class="tip-banner">
+    <div class="tip-left">
+      <div class="tip-icon"><i class="fa-solid fa-wifi"></i></div>
+      <div>
+        <h3>Mobile WiFi Access Ready</h3>
+        <p>Students on the same WiFi can reach this portal at <code class="mono" id="lanUrlText">{{ stats.lan_url }}</code>.</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" id="copyLanBtn" onclick="copyLanUrl()">
+      <i class="fa-regular fa-copy"></i> Copy WiFi URL
+    </button>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyLanUrl() {
+    const url = document.getElementById('lanUrlText').textContent.trim();
+    const btn = document.getElementById('copyLanBtn');
+    navigator.clipboard.writeText(url).then(() => {
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(() => {
+        btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy WiFi URL';
+      }, 2000);
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Marked — QR Based Attendance{% endblock %}
+{% block main_class %}page-main--centered{% endblock %}
+
+{% block head_extra %}
+<style>
+  .success-card {
+    width: 100%;
+    max-width: 450px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--glass-highlight);
+    padding: 2.35rem 2.1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .success-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--success), var(--accent), var(--primary));
+  }
+
+  @keyframes popPulse {
+    0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    70% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .success-badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.14));
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #059669;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    margin: 0 auto 1.2rem;
+    animation: popPulse 0.9s var(--ease-out);
+  }
+
+  .success-card h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .success-card p {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    margin-top: 0.4rem;
+  }
+
+  .receipt-box {
+    margin: 1.5rem 0;
+    background: var(--surface-subtle);
+    border: 1px dashed rgba(100, 116, 139, 0.38);
+    border-radius: var(--radius-md);
+    padding: 1.05rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    text-align: left;
+  }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+  }
+
+  .receipt-row span:first-child {
+    color: var(--text-muted);
+  }
+
+  .receipt-row span:last-child {
+    font-weight: 700;
+  }
+
+  .success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="success-card">
+    <div class="success-badge">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <h1>Attendance Recorded!</h1>
+    <p>You have been marked present for today's session.</p>
+
+    <div class="receipt-box">
+      <div class="receipt-row">
+        <span>Student</span>
+        <span>{{ name or 'Verified Student' }}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Subject</span>
+        <span>{{ subject }}</span>
+      </div>
+      {% if teacher_name %}
+        <div class="receipt-row">
+          <span>Teacher</span>
+          <span>{{ teacher_name }}</span>
+        </div>
+      {% endif %}
+      <div class="receipt-row">
+        <span>Date</span>
+        <span class="mono">{{ date }}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Timestamp</span>
+        <span class="mono">{{ time }}</span>
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-chart-line"></i> View My Dashboard
+      </a>
+      <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-block">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QR Based Attendance{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}?v=3">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-qrcode"></i></span>
+        <span>QR Based Attendance</span>
+      </a>
+      <nav class="nav-actions">
+        {% block nav_actions %}{% endblock %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>QR Based Attendance &middot; Dynamic Classroom Attendance System</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

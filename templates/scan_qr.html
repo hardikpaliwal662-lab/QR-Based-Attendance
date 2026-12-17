@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Attendance QR — QR Based Attendance{% endblock %}
+
+{% block head_extra %}
+<style>
+  .scanner-shell {
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .scanner-card {
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--glass-highlight);
+    padding: 2.1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanner-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+  }
+
+  .scanner-head {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .scanner-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(14, 165, 233, 0.14));
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 1.45rem;
+    margin: 0 auto 0.9rem;
+  }
+
+  .scanner-head h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .scanner-head p {
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+    margin-top: 0.3rem;
+  }
+
+  @keyframes scanSweep {
+    0% { top: 14%; opacity: 0.25; }
+    50% { top: 82%; opacity: 0.9; }
+    100% { top: 14%; opacity: 0.25; }
+  }
+
+  .reader-box {
+    width: 100%;
+    min-height: 270px;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(79, 70, 229, 0.22) 0%, transparent 65%),
+      linear-gradient(160deg, #0b1120 0%, #172036 100%);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1.5px solid rgba(99, 102, 241, 0.35);
+    box-shadow: inset 0 0 40px rgba(15, 23, 42, 0.6), 0 14px 32px -12px rgba(15, 23, 42, 0.35);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .reader-box::before,
+  .reader-box::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: #38bdf8;
+    border-style: solid;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .reader-box::before {
+    top: 14px;
+    left: 14px;
+    border-width: 3px 0 0 3px;
+    border-top-left-radius: 8px;
+  }
+
+  .reader-box::after {
+    bottom: 14px;
+    right: 14px;
+    border-width: 0 3px 3px 0;
+    border-bottom-right-radius: 8px;
+  }
+
+  .reader-placeholder::after {
+    content: '';
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    animation: scanSweep 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  #qr-reader {
+    width: 100%;
+  }
+
+  .reader-placeholder {
+    color: rgba(255, 255, 255, 0.78);
+    text-align: center;
+    padding: 2rem 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .reader-placeholder i {
+    font-size: 2.2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+    color: #818cf8;
+  }
+
+  .scanner-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.15rem;
+    flex-wrap: wrap;
+  }
+
+  .scanner-controls .btn,
+  .upload-label {
+    flex: 1 1 180px;
+  }
+
+  .divider-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.4rem 0 1rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .divider-label::before,
+  .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .manual-token-form {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .manual-token-input {
+    flex: 1 1 220px;
+    padding: 0.72rem 0.95rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    color: var(--text);
+  }
+
+  .manual-token-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+
+  .hidden-file-input {
+    display: none;
+  }
+
+  @media (max-width: 520px) {
+    .scanner-card {
+      padding: 1.35rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="scanner-shell">
+    <div class="scanner-card">
+      <div class="scanner-head">
+        <div class="scanner-icon"><i class="fa-solid fa-camera"></i></div>
+        <h1>Scan Classroom QR</h1>
+        <p>Point your camera at your teacher's QR code, or capture/upload a QR image to check in.</p>
+      </div>
+
+      <div class="reader-box" id="readerWrapper">
+        <div id="qr-reader"></div>
+        <div class="reader-placeholder" id="readerPlaceholder">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Click <strong>Start Camera</strong> below to scan a live QR code.</span>
+        </div>
+      </div>
+
+      <div id="scanAlert" style="display: none;"></div>
+
+      <div class="scanner-controls">
+        <button type="button" class="btn btn-primary" id="startCamBtn" onclick="startScanner()">
+          <i class="fa-solid fa-video"></i> Start Camera
+        </button>
+        <button type="button" class="btn btn-secondary" id="stopCamBtn" onclick="stopScanner()" style="display: none;">
+          <i class="fa-solid fa-stop"></i> Stop Camera
+        </button>
+
+        <label for="qrFileInput" class="btn btn-secondary upload-label" style="cursor: pointer;">
+          <i class="fa-solid fa-image"></i> Take Photo / Upload QR
+        </label>
+        <input
+          id="qrFileInput"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="hidden-file-input"
+        >
+      </div>
+
+      <div class="divider-label">Or paste QR URL / Token</div>
+
+      <form class="manual-token-form" onsubmit="submitManualInput(event)">
+        <input
+          type="text"
+          id="manualInput"
+          class="manual-token-input"
+          placeholder="Paste QR URL or token..."
+          autocomplete="off"
+        >
+        <button type="submit" class="btn btn-primary">
+          Verify <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  let html5QrCode = null;
+  let isScanning = false;
+
+  function showAlert(type, message) {
+    const el = document.getElementById('scanAlert');
+    const icon =
+      type === 'success'
+        ? 'fa-solid fa-circle-check'
+        : type === 'warning'
+          ? 'fa-solid fa-triangle-exclamation'
+          : 'fa-solid fa-circle-exclamation';
+    el.className = 'alert alert-' + type;
+    el.style.display = 'flex';
+    el.innerHTML = '<i class="' + icon + '"></i><span>' + message + '</span>';
+  }
+
+  function extractToken(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return null;
+
+    if (text.includes('token=')) {
+      try {
+        const parsed = new URL(text, window.location.origin);
+        const token = parsed.searchParams.get('token');
+        if (token) return token;
+      } catch (e) {
+        const match = text.match(/token=([^&\s]+)/);
+        if (match) return decodeURIComponent(match[1]);
+      }
+    }
+
+    if (!/\s/.test(text) && !text.startsWith('http')) {
+      return text;
+    }
+    return null;
+  }
+
+  function handleDecodedText(decodedText) {
+    const token = extractToken(decodedText);
+    if (!token) {
+      showAlert('warning', 'QR detected, but it is not a valid QR Based Attendance check-in QR.');
+      return;
+    }
+    showAlert('success', 'QR code scanned! Redirecting to student login...');
+    stopScanner().finally(() => {
+      window.location.href = '{{ url_for("student_login") }}?token=' + encodeURIComponent(token);
+    });
+  }
+
+  async function startScanner() {
+    if (typeof Html5Qrcode === 'undefined') {
+      showAlert('error', 'Scanner library failed to load. Check internet or use Paste QR URL below.');
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showAlert(
+        'warning',
+        'Live camera is blocked on non-HTTPS phone URLs. Use "Take Photo / Upload QR" or scan with your phone Camera app!'
+      );
+      return;
+    }
+
+    try {
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('qr-reader');
+      }
+      document.getElementById('readerPlaceholder').style.display = 'none';
+      document.getElementById('startCamBtn').style.display = 'none';
+      document.getElementById('stopCamBtn').style.display = 'inline-flex';
+      document.getElementById('scanAlert').style.display = 'none';
+
+      await html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 240 } },
+        (decodedText) => {
+          handleDecodedText(decodedText);
+        },
+        () => {}
+      );
+      isScanning = true;
+    } catch (err) {
+      document.getElementById('readerPlaceholder').style.display = 'block';
+      document.getElementById('startCamBtn').style.display = 'inline-flex';
+      document.getElementById('stopCamBtn').style.display = 'none';
+      showAlert(
+        'warning',
+        'Could not open camera (' + (err && err.message ? err.message : err) + '). You can still use "Take Photo / Upload QR".'
+      );
+    }
+  }
+
+  async function stopScanner() {
+    if (html5QrCode && isScanning) {
+      try {
+        await html5QrCode.stop();
+      } catch (e) {}
+      isScanning = false;
+    }
+    document.getElementById('readerPlaceholder').style.display = 'block';
+    document.getElementById('startCamBtn').style.display = 'inline-flex';
+    document.getElementById('stopCamBtn').style.display = 'none';
+  }
+
+  document.getElementById('qrFileInput').addEventListener('change', async function (event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (typeof Html5Qrcode === 'undefined') {
+      showAlert('error', 'Scanner library not loaded.');
+      return;
+    }
+
+    await stopScanner();
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode('qr-reader');
+    }
+
+    try {
+      const decodedText = await html5QrCode.scanFile(file, true);
+      handleDecodedText(decodedText);
+    } catch (err) {
+      showAlert('error', 'No readable QR code found in that image. Please try a clearer photo.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+
+  function submitManualInput(event) {
+    event.preventDefault();
+    const val = document.getElementById('manualInput').value;
+    handleDecodedText(val);
+  }
+</script>
+{% endblock %}
